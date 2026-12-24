@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><style>body{margin:0;overflow:hidden}</style>
+<script src="./board.js"></script><body><board-switch dark></board-switch>
+<script>
+const control=document.querySelector('board-switch')
+function send(type,data){parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...data},'*')}
+window.addEventListener('message',e=>{
+ if(e.source!==parent||e.data.type!=='streamlit:render')return
+ const {label,items,selected}=e.data.args
+ for(const [key,value] of Object.entries({label,items,selected}))control.setAttribute(key,value)
+ send('setFrameHeight',{height:38})
+})
+control.addEventListener('pick',e=>{
+ control.setAttribute('selected',e.detail)
+ send('setComponentValue',{value:e.detail,dataType:'json'})
+})
+send('componentReady',{apiVersion:1})
+</script></body></html>
